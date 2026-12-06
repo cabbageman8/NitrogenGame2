@@ -20,3 +20,5 @@ screenshots/
 Nitrogen.dist/screenshots/
 Nitrogen.onefile-build/
 profile.json
+
+nitrogen_cpp/build/

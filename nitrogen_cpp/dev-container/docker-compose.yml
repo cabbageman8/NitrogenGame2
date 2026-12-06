@@ -1,0 +1,18 @@
+services:
+  build-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: nitrogen-dev:latest
+    container_name: nitrogen-build-server
+    working_dir: /nitrogen
+    volumes:
+      # bind-mount the NitrogenGame2 project root into the container
+      - ../..:/nitrogen
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+    entrypoint: ["python3", "nitrogen_cpp/dev-container/build_server.py"]
+    stdin_open: true
+    tty: true

@@ -1,0 +1,24 @@
+The gameworld is stored an a datastructure called a quad tree.
+The quad tree has a root node which links to four branch nodes.
+Each branch node links to four other branch nodes.
+This repeats for some number of layers until the final branch nodes which each link to four leaf nodes.
+The python implementation of this datastructure is in quadtree.py.
+
+The game generates this world tree as the data is needed to be displayed on the screen.
+While tile, item, and other data is stored in the leaf nodes, there is also data stored in the branch nodes.
+This is because tiles which are close together are likely to share properties such as altitude, temperature, etc.
+So when calculating these environmental values for a specific leaf node, the branches up the tree are added using weights which make the lower branches more important.
+This is similar to how fractal perlin noise is defined, however that uses a lattice of vectors while this uses a tree of vectors.
+The tree is sparcely populated with only the nodes which are needed. The values are determanistic and so they only need to be saved if the player changes the values from the default. Otherwise the values can be cached in memory but not stored.
+
+All the ingame objects, tile materials, items, and foods are stored in json format. An example of how this was done in the python version is the file objects.py.
+When defining which plants grow in a specific location, the tile substrate, temperature, water avalibility, distance from the ocean, and other factors are considered.
+
+Using the player's position, the tiles around them can be fetched/generated from the world tree and used to populate buffers for the renderer.
+Every texture is rendered as an image quad by the vertex shader. The quads can have diferent orientations and sizes which are determined by the type of model of the object being drawn.
+
+The settings for the game are stored in a text file which can be modified by the player.
+The settings should inclucde a randomised "spawnkey" which acts as a password for setting the players respawn location.
+The spawnkey is hashed and this hash is used to determine the players initial location in the world if they dont already have one.
+
+Tile coordinates in the world are 2d signed integer positions, however the player's position is a 2d floating point coordinate, because the player needs to walk across the tiles, nit just jump from one to the other.

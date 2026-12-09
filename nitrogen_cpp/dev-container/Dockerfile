@@ -27,10 +27,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libglvnd-dev \
         libgtest-dev \
         libsdl3-dev \
+        libsdl3-image-dev \
         g++ \
         clang \
         git \
         ca-certificates \
+        patchelf \
     && rm -rf /var/lib/apt/lists/*
 
 # Non-root user for safer dev runs.
@@ -46,6 +48,14 @@ ENV CMAKE_BUILD_TYPE=Debug \
     CC=clang \
     CXX=clang++ \
     TERM=xterm-256color
+
+# Fix RPATH after building to ensure shared libraries are found
+RUN echo 'post_build() {
+  if [ -f "build/nitrogen" ]; then
+    echo "Fixing RPATH for nitrogen binary..."
+    patchelf --set-rpath "$ORIGIN/lib" build/nitrogen || true
+  fi
+}' > /tmp/patchelf_fix.sh
 
 # Default to a shell; override with the command you want when running docker.
 CMD ["/bin/bash"]

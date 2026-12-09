@@ -4,6 +4,7 @@
 #include <vector>
 #include <unordered_map>
 #include "core/types.hpp"
+#include "world/quad_tree.hpp"
 
 namespace nitrogen {
 
@@ -17,7 +18,7 @@ struct TileData {
     float height = 0.0f;              // Vertical position within tile
 };
 
-// Tile manager for world management
+// Tile manager for world management using quadtree system
 class TileManager {
 public:
     TileManager(float tile_size);
@@ -27,19 +28,18 @@ public:
     void SetTile(int x, int y, const TileData& data, bool ground_only = false);
     TileData GetTile(int x, int y) const;
     std::vector<TileData> GetAllTilesInViewport(const Point2f& player_pos) const;
+    
+    // New quadtree-based methods
+    std::vector<std::pair<Point2f, std::unordered_map<std::string, std::string>>> 
+        GenerateWorldSection(const Point2f& player_pos, float view_distance = 500.0f) const;
 
 private:
     float tile_size_;
     int world_width_ = 1024;
     int world_height_ = 1024;
-
-    // Grid data structure - each tile can have multiple layers
-    struct TileStorage {
-        std::string ground;
-        std::unordered_map<int, TileData> objects;
-    };
-
-    std::vector<std::vector<TileStorage>> tiles_;
+    
+    // Quadtree for world management
+    std::unique_ptr<QuadTree> quad_tree_;
 };
 
 } // namespace nitrogen

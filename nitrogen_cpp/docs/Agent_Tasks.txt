@@ -1,0 +1,18 @@
+The docker build function in tools is returning a fail.
+Fix the errors and try using the docker build tool.
+Keep trying fixes until it succeeds.
+
+
+
+
+Read AGENT.md for general info.
+You can use the Docker Build function from your tools to build and test the code.
+You can use the Send Discord Notification function from your tools to send status updates to me.
+Read the file nitrogen_cpp/docs/Software_Design.txt and refactor the game code in order to support all of the features listed in there.
+
+
+
+
+Fix the errors in the source code and re-run the build.
+Repeat these steps until the build succeeds.
+Then send me a discord notification about the success.

@@ -1,32 +1,30 @@
 #pragma once
 
-#include <vector>
+#include <string>
 #include "core/types.hpp"
+#include "renderer/texture_atlas.hpp"
 
-namespace nitrogen {
+namespace nitrogen::renderer {
 
-// Vertex buffer layout matching Python glrenderer.py structure
-struct GeometryInstance {
-    Vector3f pos;
-    Size2f size;
-    int texnum;
-    int texlen;
-
-    static const char* GetVulkanLayoutName() { return "geometry-instance"; }
-};
-
-// Render pipeline with GPU batching (similar to Python's Quick Memory Management)
+// Draws textured quads using legacy fixed-function OpenGL (matches the
+// existing core 1.x pipeline). World units are pixels: a tile of size S is an
+// S x S quad. The camera is a top-down orthographic view centred on a world
+// position, mirroring the Python version's overhead perspective.
 class RenderPipeline {
 public:
-    RenderPipeline();
+    RenderPipeline() = default;
     ~RenderPipeline() = default;
 
-private:
-    struct GPUContext {
-        bool use_vulkan_ = true;
-    };
+    // Set up the top-down orthographic projection centred on (cx, cy) in world
+    // (pixel) units for a window of width x height pixels.
+    void setupCamera(float cx, float cy, int win_w, int win_h);
 
-    GPUContext context_;
+    // Draw a single textured quad with its centre at (x, y) and size w x h.
+    void drawTexturedQuad(float x, float y, float w, float h, uint32_t gl_texture);
+
+    // Draw a solid-colour quad (used for fallbacks / debugging).
+    void drawColorQuad(float x, float y, float w, float h,
+                       float r, float g, float b, float a);
 };
 
-} // namespace nitrogen
+} // namespace nitrogen::renderer

@@ -319,6 +319,7 @@ class BuildRequestHandler(BaseHTTPRequestHandler):
         with _BUILD_LOCK:
             ok, log = run_build()
 
+        print(log.split('\n')[-3])
         # Always return 200 so the client gets the diagnostic log; the
         # overall pass/fail is encoded in the body itself.
         self._send(200, log)
@@ -373,6 +374,13 @@ def main():
     print(banner, flush=True)
 
     try:
+        # Start by running a startup build
+        with _BUILD_LOCK:
+            ok, log = run_build()
+        print(log)
+
+        # Now wait for build requests
+        print("Ready for build requests...")
         server.serve_forever()
     except KeyboardInterrupt:
         print("\n[build_server] shutting down", flush=True)

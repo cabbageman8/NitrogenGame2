@@ -7,42 +7,44 @@
 
 namespace nitrogen::renderer {
 
-// A rectangular sub-region of a texture atlas.
-struct TextureRegion {
-    uint32_t x = 0;
-    uint32_t y = 0;
-    uint32_t w = 0;
-    uint32_t h = 0;
-    std::string name;
+// A GPU texture backed by a loaded image file (PNG via SDL3_image).
+// gl_id is the OpenGL texture handle (stored as uint32_t to avoid pulling
+// GL headers into this shared header).
+struct TextureInfo {
+    uint32_t  gl_id = 0;
+    uint32_t  width  = 0;
+    uint32_t  height = 0;
+    std::string path;
 };
 
-// Texture atlas container. The actual GPU upload is a stub pending SDL3 integration.
+// Loads image files from disk with SDL3_image and uploads them as OpenGL
+// textures. Each named texture covers a whole source image (one material per
+// PNG in the data/ folder), which matches how the Python version stores ground
+// materials.
 class TextureAtlas {
 public:
     TextureAtlas() = default;
-    ~TextureAtlas() = default;
+    ~TextureAtlas();
 
-    // Load a texture file from disk (stub: pretends success and records a 1024x1024 atlas).
+    // Non-copyable: owns GPU resources.
+    TextureAtlas(const TextureAtlas&) = delete;
+    TextureAtlas& operator=(const TextureAtlas&) = delete;
+
+    // Load a texture file from disk and upload it to the GPU under `name`.
+    bool load(const std::string& name, const std::string& path);
+
+    // Convenience overload: derive the name from the file's base name.
     bool load(const std::string& path);
 
-    // Register a named sub-rectangle inside the atlas.
-    void addRegion(const std::string& name,
-                   uint32_t x, uint32_t y, uint32_t w, uint32_t h);
+    // Look up a named texture; returns nullptr if it does not exist.
+    const TextureInfo* get(const std::string& name) const;
+    bool has(const std::string& name) const;
 
-    // Look up a named region; returns false if it does not exist.
-    bool getRegion(const std::string& name, TextureRegion& out) const;
-
-    uint32_t width()  const { return width_; }
-    uint32_t height() const { return height_; }
-    bool     loaded() const { return loaded_; }
-    size_t   regionCount() const { return regions_.size(); }
+    size_t count() const { return textures_.size(); }
+    void   clear();
 
 private:
-    uint32_t width_  = 0;
-    uint32_t height_ = 0;
-    bool     loaded_ = false;
-    std::vector<TextureRegion> regions_;
-    std::unordered_map<std::string, size_t> regionIndex_;
+    std::unordered_map<std::string, TextureInfo> textures_;
 };
 
 } // namespace nitrogen::renderer

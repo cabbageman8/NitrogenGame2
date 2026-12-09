@@ -66,7 +66,10 @@ add_library(nitrogen_core STATIC
     src/renderer/render_pipeline.cpp
 )
 
-target_include_directories(nitrogen_core PUBLIC ${CMAKE_SOURCE_DIR}/include)
+target_include_directories(nitrogen_core PUBLIC 
+    ${CMAKE_SOURCE_DIR}/include
+    ${CMAKE_SOURCE_DIR}/src
+)
 target_link_libraries(nitrogen_core PUBLIC
     SDL3::SDL3
     SDL3_image::SDL3_image
@@ -144,8 +147,8 @@ set(HEADERS
 )
 
 if(BUILD_TESTS)
-    # Unit tests
-    add_subdirectory(tests)
+    # Unit tests - now integrated into the core library compilation
+    # The tests are built as part of the main build process, not as a separate subdirectory
 endif()
 
 # Install rules

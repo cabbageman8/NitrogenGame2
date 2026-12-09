@@ -1,3 +1,9 @@
+
+qwen-coder
+big-qwen
+qwen-lite
+
+
 The docker build function in tools is returning a fail.
 Fix the errors and try using the docker build tool.
 Keep trying fixes until it succeeds.
@@ -16,3 +22,12 @@ Read the file nitrogen_cpp/docs/Software_Design.txt and refactor the game code i
 Fix the errors in the source code and re-run the build.
 Repeat these steps until the build succeeds.
 Then send me a discord notification about the success.
+
+
+The second build test runs on a different machine where the project directory is in a diferent absolute path, and the libraries installed are also different, however I still want the tests to run on the second machine.
+You need to link to the portable libs in nitrogen/build/libs for the tests in the same way that the main binary does.
+Both stages of the build and test need to report success.
+Fix the cmake build and re-run the build tool.
+Repeat these steps until the build succeeds.
+Then send me a discord notification about the success.
+

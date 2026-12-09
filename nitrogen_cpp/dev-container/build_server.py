@@ -9,6 +9,7 @@ entire combined output log as the HTTP response body.
 Endpoints
 ---------
 GET /build   Run configure + build + tests, return the full log.
+GET /test    Run ctest only (no rebuild), return the full log.
 GET /        Usage / status info.
 
 Configuration (environment variables)
@@ -258,6 +259,49 @@ def run_build():
     return overall_ok, "".join(log_parts)
 
 
+def run_tests():
+    """
+    Run ctest only (no configure/build).
+
+    Returns (overall_ok: bool, full_log: str).
+    """
+    ctest = shutil.which("ctest")
+    log_parts = []
+    log_parts.append(
+        "Nitrogen C++ test server\n"
+        f"  project root : {PROJECT_ROOT}\n"
+        f"  build dir    : {BUILD_DIR}\n"
+        f"  ctest        : {ctest or 'NOT FOUND'}\n"
+        f"  started at   : {time.strftime('%Y-%m-%d %H:%M:%S')}\n"
+    )
+
+    if ctest is None:
+        log_parts.append("\n[FATAL] `ctest` not found on PATH.\n")
+        return False, "".join(log_parts)
+
+    if not os.path.isdir(BUILD_DIR):
+        log_parts.append(
+            f"\n[FATAL] build dir does not exist: {BUILD_DIR}\n"
+            "Run a /build first to configure and build the project.\n"
+        )
+        return False, "".join(log_parts)
+
+    code, out = _run_step(
+        "CTest",
+        [ctest, "--test-dir", BUILD_DIR, "--output-on-failure"],
+        os.environ.copy(),
+    )
+    log_parts.append(out)
+    overall_ok = (code == 0)
+
+    log_parts.append("\n" + "-" * 72)
+    log_parts.append(
+        f"\nOVERALL RESULT: {'SUCCESS' if overall_ok else 'FAILURE'}\n"
+        f"finished at  : {time.strftime('%Y-%m-%d %H:%M:%S')}\n"
+    )
+    return overall_ok, "".join(log_parts)
+
+
 # ---------------------------------------------------------------------------
 # HTTP layer
 # ---------------------------------------------------------------------------
@@ -284,6 +328,7 @@ class BuildRequestHandler(BaseHTTPRequestHandler):
             "\n"
             "  GET /build        Run cmake configure + build + ctest,\n"
             "                    returning the full output log.\n"
+            "  GET /test         Run ctest only (no rebuild).\n"
             "  GET /status       Quick readiness check.\n"
             "  GET /             This help text.\n"
             "\n"
@@ -300,6 +345,8 @@ class BuildRequestHandler(BaseHTTPRequestHandler):
 
         if path == "/build":
             self._handle_build(params)
+        elif path == "/test":
+            self._handle_test()
         elif path == "/status":
             self._handle_status()
         elif path == "/":
@@ -322,6 +369,13 @@ class BuildRequestHandler(BaseHTTPRequestHandler):
         print(log.split('\n')[-3])
         # Always return 200 so the client gets the diagnostic log; the
         # overall pass/fail is encoded in the body itself.
+        self._send(200, log)
+
+    def _handle_test(self):
+        with _BUILD_LOCK:
+            ok, log = run_tests()
+
+        print(log.split('\n')[-3])
         self._send(200, log)
 
     def _handle_status(self):
@@ -368,7 +422,7 @@ def main():
         f"    project root : {PROJECT_ROOT}\n"
         f"    build dir    : {BUILD_DIR}\n"
         f"    build type   : {BUILD_TYPE}\n"
-        "    endpoints    : GET /build  |  GET /status\n"
+        "    endpoints    : GET /build  |  GET /test  |  GET /status\n"
         "============================================================\n"
     )
     print(banner, flush=True)

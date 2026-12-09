@@ -29,6 +29,7 @@ from .extensions import NewelleExtension
 from .tools import create_io_tool
 
 DEFAULT_URL = "http://localhost:8080"
+SECOND_URL = "http://localhost:8081"
 BUILD_TIMEOUT = 900  # seconds; the container may take a while
 
 
@@ -51,16 +52,14 @@ class DockerBuildExtension(NewelleExtension):
                 f"  {type(exc).__name__}: {exc.reason}\n\n"
                 f"Make sure the container is running:\n"
                 f"  cd NitrogenGame2/nitrogen_cpp/dev-container\n"
-                f"  docker compose up -d\n\n"
-                f"Or start it manually:\n"
-                f"  docker run -d --name nitrogen-build-server -p 8080:8080 "
-                f"nitrogen-dev:latest"
+                f"  docker compose up"
             )
 
         header = (
             "=" * 60 + "\n"
             "Nitrogen C++ Docker Build\n"
             f"Server  : {DEFAULT_URL}\n"
+            f"Test Server  : {SECOND_URL}\n"
             f"Time    : {datetime.now().isoformat(timespec='seconds')}\n"
             f"Status  :\n{status_body.rstrip()}\n"
             + "=" * 60 + "\n"
@@ -75,6 +74,19 @@ class DockerBuildExtension(NewelleExtension):
             return header + f"\nERROR: build request failed: {exc}\n"
         except TimeoutError:
             return header + f"\nERROR: build request timed out after {BUILD_TIMEOUT}s\n"
+
+        # Run tests again on the second server to double check
+        try:
+            test_req = urllib.request.urlopen(f"{SECOND_URL}/test", timeout=BUILD_TIMEOUT)
+            test_body = test_req.read().decode("utf-8", errors="replace")
+        except urllib.error.URLError as exc:
+            return (
+                f"ERROR: cannot reach test server at {SECOND_URL}\n"
+                f"  {type(exc).__name__}: {exc.reason}\n\n"
+                f"Make sure the test server is running."
+            )
+        except TimeoutError:
+            return header + f"\nERROR: test request timed out after {BUILD_TIMEOUT}s\n"
 
         elapsed = time.time() - started
 
@@ -91,7 +103,7 @@ class DockerBuildExtension(NewelleExtension):
             f"Result  : {'SUCCESS' if success else 'FAILURE'}\n"
         )
 
-        return header + body + "\n" + footer
+        return header + body + test_body + "\n" + footer
 
     def get_tools(self) -> list:
         return [

@@ -10,6 +10,7 @@
 #include <string>
 #include <cmath>
 #include <memory>
+#include <filesystem>
 
 #ifndef GL_GLEXT_PROTOTYPES
 #define GL_GLEXT_PROTOTYPES
@@ -129,13 +130,29 @@ int main(int argc, char* argv[]) {
     // Load textures for the game (assuming we have some basic textures)
     // This would be extended based on actual game assets
     // Textures live in data/ (flat layout, matching the Python game assets).
-    if (!texture_atlas.load("grass", "data/grass.png")) {
+    // Determine the correct base path for data files
+    std::string base_path = "";
+    
+    // Try to find the data directory relative to where the executable is located
+    // This should work when running from the build directory or when bundled properly
+    if (std::filesystem::exists("data/grass.png")) {
+        base_path = "";
+    } else if (std::filesystem::exists("../nitrogen_cpp/data/grass.png")) {
+        base_path = "../nitrogen_cpp/";
+    } else if (std::filesystem::exists("../../nitrogen_cpp/data/grass.png")) {
+        base_path = "../../nitrogen_cpp/";
+    } else {
+        // If we can't find the data directory, try to load from a fixed location
+        LOG_INFO("Warning: Could not locate data directory. Trying fallback paths.");
+    }
+    
+    if (!texture_atlas.load("grass", base_path + "data/grass.png")) {
         LOG_INFO("Failed to load grass texture");
     }
-    if (!texture_atlas.load("dirt", "data/dirt.png")) {
+    if (!texture_atlas.load("dirt", base_path + "data/dirt.png")) {
         LOG_INFO("Failed to load dirt texture");
     }
-    if (!texture_atlas.load("water", "data/freshwater.png")) {
+    if (!texture_atlas.load("water", base_path + "data/freshwater.png")) {
         LOG_INFO("Failed to load water texture");
     }
 

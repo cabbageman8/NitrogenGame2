@@ -5,8 +5,6 @@
 #include <unordered_map>
 #include <vector>
 
-namespace nitrogen::renderer {
-
 // A GPU texture backed by a loaded image file (PNG via SDL3_image).
 // gl_id is the OpenGL texture handle (stored as uint32_t to avoid pulling
 // GL headers into this shared header).
@@ -21,6 +19,9 @@ struct TextureInfo {
 // textures. Each named texture covers a whole source image (one material per
 // PNG in the data/ folder), which matches how the Python version stores ground
 // materials.
+// Each texture is always assumed to be a square, or a vertical stack of squares.
+// In the case of a stack of square textues, they need to be split up into seperate square textues before going to the GPU VRAM.
+// A stacked texture can be used as frames in an animation for a given material, or just as alternate textures to avoid repetition.
 class TextureAtlas {
 public:
     TextureAtlas() = default;
@@ -46,5 +47,3 @@ public:
 private:
     std::unordered_map<std::string, TextureInfo> textures_;
 };
-
-} // namespace nitrogen::renderer

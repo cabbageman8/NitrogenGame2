@@ -8,6 +8,8 @@
 namespace nitrogen {
 
 // Data-driven object definitions similar to Python objects.py format
+// Instance data is populated from data/objects.dat
+// TODO: Create a utility for loading this data from the file on startup
 struct PlantDefinition {
     std::string name;
     std::string alias;

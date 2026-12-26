@@ -16,71 +16,141 @@ enum class NodeType {
     LEAF
 };
 
-// Quadtree node structure for world generation
-struct QuadTreeNode {
-    // Node position in world coordinates (top-left corner)
-    Point2f position;
-    
-    // Size of this node
-    float size;
-    
-    // Node type (root, branch, leaf)
-    NodeType type;
-    
-    // Climate data at this node level
-    ClimateData climate_data;
-    
-    // For leaf nodes: tile data
-    std::unordered_map<std::string, std::string> tile_data;  // material names
-    
-    // For branch nodes: child nodes (only populated if needed)
-    std::vector<std::unique_ptr<QuadTreeNode>> children;
-    
-    // For root node: world dimensions
-    int world_width = 0;
-    int world_height = 0;
+// Based on quadtree.py from Nitrogen Python version.
 
-    QuadTreeNode(Point2f pos, float sz, NodeType node_type) 
-        : position(pos), size(sz), type(node_type) {}
-    
-    // Get child node at index (0-3)
-    QuadTreeNode* getChild(int index);
-    
-    // Create children for branch nodes
-    void createChildren();
-    
-    // Generate deterministic world data for this node
-    void generateWorldData();
-    
-    // Check if this node contains a specific tile coordinate
-    bool containsTile(int x, int y) const;
-    
-    // Get the leaf node that contains this tile
-    QuadTreeNode* getLeafNodeForTile(int x, int y);
+// The type for storing values per branch
+typedef BranchData std::map<std::string, double>;
+
+// Quadtree node structure for world generation
+// This is an interface aka pure virtual class
+class QuadTreeNode {
+public:
+    // Print the tree structure for debugging
+    virtual void printTree();
+
+    // Returns a map of the specified region, mapping coordinates to tile data.
+    virtual std::unordered_map<std::pair<int64_t, int64_t>, TileData> getArea(x, y, z, w, size, level);
+
+    // Returns the data for a specific leaf node
+    virtual TileData getData(x, y, z, w, size);
+
+    // Saves data into the leaf node
+    virtual void setData(x, y, data, z, w, size);
+
+    // Returns all the branch data on the path to a specific leaf node
+    virtual std::vector<BranchData> traceBranchData(x, y, z, w, size);
+
+};
+
+// This class of node is for the final layer of the world tree for which each represents a single tile.
+class LeafNode : QuadTreeNode {
+public:
+    // Print the tree structure for debugging
+    virtual void printTree() override;
+
+    // Returns a map of the specified region, mapping coordinates to tile data.
+    virtual std::unordered_map<std::pair<int64_t, int64_t>, TileData> getArea(x, y, z, w, size, level) override;
+
+    // Returns the data for a specific leaf node
+    virtual TileData getData(x, y, z, w, size) override;
+
+    // Saves data into the leaf node
+    virtual void setData(x, y, data, z, w, size) override;
+
+    // Return empty as we are a leaf node
+    virtual std::vector<BranchData> traceBranchData(x, y, z, w, size) override;
+private:
+    TileData data;
+
+};
+
+// Branch nodes make up the higher levels of the world tree, with four child nodes each.
+// Note that this is a sparse tree, so child nodes are not instantiated until they are actually used.
+class BranchNode : QuadTreeNode {
+public:
+    // Print the tree structure for debugging
+    virtual void printTree() override;
+
+    // Returns a map of the specified region, mapping coordinates to tile data.
+    virtual std::unordered_map<std::pair<int64_t, int64_t>, TileData> getArea(x, y, z, w, size, level) override;
+
+    // Returns the data for a specific child leaf node
+    virtual TileData getData(x, y, z, w, size); override
+
+    // Saves data into a child leaf node
+    virtual void setData(x, y, data, z, w, size) override;
+
+    // Leaf should return nothing are we arent a branch
+    virtual TileData traceBranchData(x, y, z, w, size) override;
+
+    // Return this nodes branch data plus that of the child branch
+    virtual std::vector<BranchData> traceBranchData(x, y, z, w, size) override;
+private:
+    BranchData data;
+    std::tuple<std::unique_ptr<QuadTreeNode>> children;
+};
+
+
+
+// This is the parent of every other node and so this class should be a singleton.
+class RootNode : QuadTreeNode {
+    // Initialise tree to 2^4 for 4 layers deep
+    int64_t treeSize = 2*2*2*2;
+
+    // Print the tree structure for debugging
+    virtual void printTree() override;
+
+    // Returns a map of the specified region, mapping coordinates to tile data.
+    virtual std::unordered_map<std::pair<int64_t, int64_t>, TileData> getArea(x, y, z, w, size, level) override;
+
+    // Returns the data for a specific leaf node
+    virtual TileData getData(x, y, z, w, size) override;
+
+    // Saves data into the leaf node
+    virtual void setData(int64_t x, int64_t y, TileData data, int64_t z, int64_t w, int64_t size) override;
+
+    // Return the root branch data plus that of every branch until the leaf node
+    virtual std::vector<BranchData> traceBranchData(x, y, z, w, size) override;
+
+private:
+    BranchData data;
+    std::tuple<std::unique_ptr<QuadTreeNode>> children;
+
 };
 
 // Quadtree class for managing world structure
 class QuadTree {
 public:
-    QuadTree(int world_width = 1024, int world_height = 1024);
-    ~QuadTree() = default;
-    
-    // Get tile data at position (x,y)
-    std::unordered_map<std::string, std::string> getTileData(int x, int y) const;
-    
-    // Generate a section of the world around player position
-    std::vector<std::pair<Point2f, std::unordered_map<std::string, std::string>>> 
-        generateWorldSection(const Point2f& player_pos, float view_distance = 500.0f);
+    // Returns the data for a specific leaf node
+    // Note the Root node has access to the entire world.
+    TileData getData(x, y);
+
+    // Caches data outside the world tree without saving it.
+    // This is useful for autogenerated data, which can be re-generated next time,
+    // and so we can save disk space by only chaching it in ram for quick access.
+    void cacheData(int64_t x, int64_t y, TileData data);
+
+    // Adds data to the world tree, growing the size of the tree as required.
+    // Also caches the data for future fast access
+    void applyData(int64_t x, int64_t y, TileData data)
+
+    // Same as applyData but also adds the change to the save buffer. This is used for any player changes,
+    // or changes due to non-deterministic events.
+    void setData(int64_t x, int64_t y, TileData data)
     
 private:
-    std::unique_ptr<QuadTreeNode> root_;
-    int world_width_;
-    int world_height_;
-    int max_depth_;
-    
-    // Helper to recursively generate nodes
-    void generateSection(QuadTreeNode* node, const Point2f& player_pos, 
-                        float view_distance, std::vector<std::pair<Point2f, std::unordered_map<std::string, std::string>>>& results);
+    // Pointer to the root node of the world tree. This node has indirect access to every other node.
+    std::unique_ptr<RootNode> root_;
+
+    // Storage for quickly accessing recent data without going down the world tree.
+    // Also used for storing data temporary outside the world tree.
+    std::map<std::pair<int64_t, int64_t>, TileData> cache;
+
+    // Storage of changes which have happend since the last save to disk.
+    // For speed, the saveBuffer is saved and cleared periodically.
+    // It should have a maximum size so that the full buffer fits in a UDP packet to the server.
+    std::map<std::pair<int64_t, int64_t>, TileData> saveBuffer;
+
 };
 
 } // namespace nitrogen

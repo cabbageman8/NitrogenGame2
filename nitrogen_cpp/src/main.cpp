@@ -124,37 +124,21 @@ int main(int argc, char* argv[]) {
     LOG_INFO("Climate: temp=" + std::to_string(climate.GetClimate(100, 100).temperature));
 
     // Initialize renderer
-    renderer::RenderPipeline render_pipeline;
-    renderer::TextureAtlas texture_atlas;
+    RenderPipeline render_pipeline;
+    TextureAtlas texture_atlas;
 
     // Load textures for the game (assuming we have some basic textures)
     // This would be extended based on actual game assets
     // Textures live in data/ (flat layout, matching the Python game assets).
-    // Determine the correct base path for data files
-    std::string base_path = "";
     
-    // Try to find the data directory relative to where the executable is located
-    // This should work when running from the build directory or when bundled properly
-    if (std::filesystem::exists("data/grass.png")) {
-        base_path = "";
-    } else if (std::filesystem::exists("../nitrogen_cpp/data/grass.png")) {
-        base_path = "../nitrogen_cpp/";
-    } else if (std::filesystem::exists("../../nitrogen_cpp/data/grass.png")) {
-        base_path = "../../nitrogen_cpp/";
-    } else {
-        // If we can't find the data directory, try to load from a fixed location
-        LOG_INFO("Warning: Could not locate data directory. Trying fallback paths.");
-    }
+    // Try to find texture files - check multiple potential locations
+    std::string base_path = "data/";
+    bool textures_found = false;
     
-    if (!texture_atlas.load("grass", base_path + "data/grass.png")) {
-        LOG_INFO("Failed to load grass texture");
-    }
-    if (!texture_atlas.load("dirt", base_path + "data/dirt.png")) {
-        LOG_INFO("Failed to load dirt texture");
-    }
-    if (!texture_atlas.load("water", base_path + "data/freshwater.png")) {
-        LOG_INFO("Failed to load water texture");
-    }
+    // TODO: use a for loop over the "textures" field in the data/objects.dat file
+    // Then load all these textures into the texture TextureAtlas
+    // Each texture is always assumed to be a square, or a vertical stack of squares.
+    // In the case of a stack of square textues, they need to be split up into seperate square textues before going to the GPU VRAM.
 
     // ── Show window & start game loop ────────────────────────────────
     SDL_ShowWindow(window);
@@ -166,9 +150,11 @@ int main(int argc, char* argv[]) {
 
     const Uint64 target_frame_time = 1000000 / 60; // ~60 fps cap in µs
 
+    // Main game loop
     while (game_state.running) {
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
+            // TODO: Break out the input handling into its own class, as it should support keyboard controls, mouse movements, and gamepad.
             if (event.type == SDL_EVENT_QUIT) {
                 game_state.running = false;
             } else if (event.type == SDL_EVENT_KEY_DOWN) {
@@ -178,54 +164,31 @@ int main(int argc, char* argv[]) {
             }
         }
 
-        // ── Update phase ────────────────────────────────────────────────
-        // In a full implementation, this would update game state, physics, etc.
-        // For now, we'll just handle basic camera movement
-        
-        // Camera movement with arrow keys (for testing)
-        // Skip for now to avoid compilation issues - will add proper input handling later
-
+        //TODO: this should instead just call the render_pipeline object to draw a frame
         // ── Render pass ────────────────────────────────────────────────
         glViewport(0, 0, game_state.window_width, game_state.window_height);
 
-        // Clear to a dark blue (sky-ish) background
-        glClearColor(0.05f, 0.08f, 0.18f, 1.0f);
+        // Clear to black, as the skybox should be drawn as an image quad, and everything else on top
+        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         // Setup camera for orthographic view
         render_pipeline.setupCamera(game_state.camera_x, game_state.camera_y, 
                                    game_state.window_width, game_state.window_height);
 
-        // Render some test tiles using the texture atlas
+        // Render test tiles using the texture atlas
         const float tile_size = TILE_SIZE_DEFAULT;
         
         // Generate world section around current camera position
         auto world_section = tm.GenerateWorldSection({game_state.camera_x, game_state.camera_y}, 500.0f);
         
-        // Draw tiles from the quadtree
-        for (const auto& [position, tile_data] : world_section) {
-            std::string texture_name = "dirt";  // Default texture
-            
-            if (tile_data.find("material") != tile_data.end()) {
-                texture_name = tile_data.at("material");
-            }
-            
-            const auto* tex_info = texture_atlas.get(texture_name);
-            if (tex_info && tex_info->gl_id != 0) {
-                render_pipeline.drawTexturedQuad(position.x, position.y, tile_size, tile_size, 
-                                                tex_info->gl_id);
-            } else {
-                // Fallback to colored quad if texture not available
-                float r = 0.3f;
-                float g = 0.6f;
-                float b = 0.2f;
-                render_pipeline.drawColorQuad(position.x, position.y, tile_size, tile_size, 
-                                            r, g, b, 1.0f);
-            }
-        }
+        // TODO: Give the world_section to the render_pipeline so that the gpu renders all the textures to image quads in the correct positions
+        
 
         SDL_GL_SwapWindow(window);
 
+        // TODO: this should work together with the tile manager to process as many tiles as possible, while also rendering at a stable fps.
+        // The tile data / world data can persist from frame to frame, and only be updated on the gpu once the full world geomitry has been completed, which could take seconds for a large render distance (ie a high up camera postition, or equivelently a small tile size).
         // Frame-rate cap
         Uint64 frame_start = SDL_GetTicksNS() / 1000; // µs
         Uint64 elapsed = SDL_GetTicksNS() / 1000 - frame_start;

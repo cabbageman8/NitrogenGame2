@@ -1,0 +1,89 @@
+<mxfile host="Electron">
+  <diagram name="Page-1" id="jC0UpXHfpzc1Y9B_bC70">
+    <mxGraphModel dx="951" dy="1264" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="fzU76UYeL4tNAv8uwyTZ-16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;strokeColor=light-dark(#000000,#00CC00);" value="" vertex="1">
+          <mxGeometry height="1500" width="730" x="110" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="fzU76UYeL4tNAv8uwyTZ-5" edge="1" parent="1" source="fzU76UYeL4tNAv8uwyTZ-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="fzU76UYeL4tNAv8uwyTZ-4" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fzU76UYeL4tNAv8uwyTZ-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="SDL_Init&lt;div&gt;&lt;span style=&quot;font-size: 12px;&quot;&gt;SDL_GetCurrentVideoDriver&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="240" x="140" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="fzU76UYeL4tNAv8uwyTZ-7" edge="1" parent="1" source="fzU76UYeL4tNAv8uwyTZ-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="fzU76UYeL4tNAv8uwyTZ-6" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fzU76UYeL4tNAv8uwyTZ-4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="SDL_CreateWindow" vertex="1">
+          <mxGeometry height="80" width="120" x="200" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="fzU76UYeL4tNAv8uwyTZ-9" edge="1" parent="1" source="fzU76UYeL4tNAv8uwyTZ-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="fzU76UYeL4tNAv8uwyTZ-8" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fzU76UYeL4tNAv8uwyTZ-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="SDL_GL_CreateContext" vertex="1">
+          <mxGeometry height="80" width="160" x="180" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="fzU76UYeL4tNAv8uwyTZ-11" edge="1" parent="1" source="fzU76UYeL4tNAv8uwyTZ-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="fzU76UYeL4tNAv8uwyTZ-10" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fzU76UYeL4tNAv8uwyTZ-8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="tm.GetAllTilesInViewport" vertex="1">
+          <mxGeometry height="80" width="160" x="180" y="680" as="geometry" />
+        </mxCell>
+        <mxCell id="fzU76UYeL4tNAv8uwyTZ-13" edge="1" parent="1" source="fzU76UYeL4tNAv8uwyTZ-10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="fzU76UYeL4tNAv8uwyTZ-12" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fzU76UYeL4tNAv8uwyTZ-10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="ClimateSystem climate" vertex="1">
+          <mxGeometry height="80" width="160" x="180" y="800" as="geometry" />
+        </mxCell>
+        <mxCell id="fzU76UYeL4tNAv8uwyTZ-15" edge="1" parent="1" source="fzU76UYeL4tNAv8uwyTZ-12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="fzU76UYeL4tNAv8uwyTZ-14" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fzU76UYeL4tNAv8uwyTZ-12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="RenderPipeline render_pipeline" vertex="1">
+          <mxGeometry height="80" width="160" x="180" y="920" as="geometry" />
+        </mxCell>
+        <mxCell id="fzU76UYeL4tNAv8uwyTZ-19" edge="1" parent="1" source="fzU76UYeL4tNAv8uwyTZ-14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="fzU76UYeL4tNAv8uwyTZ-18" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fzU76UYeL4tNAv8uwyTZ-14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="TextureAtlas texture_atlas" vertex="1">
+          <mxGeometry height="80" width="160" x="180" y="1040" as="geometry" />
+        </mxCell>
+        <mxCell id="fzU76UYeL4tNAv8uwyTZ-17" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="main" vertex="1">
+          <mxGeometry height="30" width="60" x="110" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="fzU76UYeL4tNAv8uwyTZ-21" edge="1" parent="1" source="fzU76UYeL4tNAv8uwyTZ-18" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="fzU76UYeL4tNAv8uwyTZ-20" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fzU76UYeL4tNAv8uwyTZ-23" edge="1" parent="1" source="fzU76UYeL4tNAv8uwyTZ-18" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="fzU76UYeL4tNAv8uwyTZ-22" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fzU76UYeL4tNAv8uwyTZ-24" connectable="0" parent="fzU76UYeL4tNAv8uwyTZ-23" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="while&amp;nbsp;game_state.running" vertex="1">
+          <mxGeometry relative="1" x="-0.118" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fzU76UYeL4tNAv8uwyTZ-18" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="game loop" vertex="1">
+          <mxGeometry height="80" width="160" x="180" y="1200" as="geometry" />
+        </mxCell>
+        <mxCell id="fzU76UYeL4tNAv8uwyTZ-20" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="SDL_GL_DestroyContext&lt;div&gt;&lt;span style=&quot;font-size: 12px;&quot;&gt;SDL_DestroyWindow&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;font-size: 12px;&quot;&gt;SDL_Quit&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="160" x="180" y="1480" as="geometry" />
+        </mxCell>
+        <mxCell id="fzU76UYeL4tNAv8uwyTZ-26" edge="1" parent="1" source="fzU76UYeL4tNAv8uwyTZ-22" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="fzU76UYeL4tNAv8uwyTZ-25" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fzU76UYeL4tNAv8uwyTZ-27" connectable="0" parent="fzU76UYeL4tNAv8uwyTZ-26" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="For event in event queue" vertex="1">
+          <mxGeometry relative="1" x="-0.1082" y="-1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fzU76UYeL4tNAv8uwyTZ-22" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="game loop" vertex="1">
+          <mxGeometry height="80" width="160" x="450" y="1310" as="geometry" />
+        </mxCell>
+        <mxCell id="fzU76UYeL4tNAv8uwyTZ-25" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="handle keyboard, mouse, and gamepad inputs" vertex="1">
+          <mxGeometry height="80" width="160" x="667" y="1430" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

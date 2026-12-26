@@ -28,3 +28,11 @@ Fix the cmake build and re-run the docker build tool.
 Repeat these steps until the build succeeds.
 Then send me a discord notification about the success.
 
+
+
+Read AGENT.md for general info.
+You can use the Docker Build function from your tools to build and test the code.
+You can use the Send Discord Notification function from your tools to send status updates to me.
+Read the file nitrogen_cpp/docs/Software_Design.txt
+
+Fix the errors in the source code and make sure it follows the design.

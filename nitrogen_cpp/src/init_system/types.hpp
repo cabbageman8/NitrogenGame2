@@ -6,7 +6,15 @@
 
 namespace nitrogen {
 
+
 // Core types and utilities
+
+// The type for representing the data within a specific tile in the world grid.
+// The tile is an 2d discrete position in the world, however it may contain multiple things.
+// The things within the tile are stored in order of height, with the ground at 0.
+// This means two things cant exist in the same tile at the same height, which prevents zfighting in the render.
+// It also means that the objects can easily be ordered back to front for rendering with correct alpha blending.
+typedef TileData std::map<int64_t, std::string>;
 
 struct Point2f {
     float x = 0.0f;

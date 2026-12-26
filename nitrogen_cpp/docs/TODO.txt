@@ -1,0 +1,117 @@
+BUGS & DESIGN VIOLATIONS — Audit of nitrogen_cpp against Software_Design.txt
+==============================================================================
+
+1. QUAD TREE: WRONG DEPTH STRUCTURE (quad_tree.hpp / quad_tree.cpp)
+-------------------------------------------------------------------
+Design:  root → 4 branch nodes → 4 branch nodes per branch → ... → final
+         branches link to 4 leaf nodes.  Multiple intermediate branch levels.
+Code:    createChildren() always creates NodeType::LEAF children regardless of
+         depth.  There is only ever one level of branching (root → leaves).
+         No depth counter, no max_depth_ check in the traversal.
+Fix:     Add a `depth` field to QuadTreeNode.  createChildren() must create
+         BRANCH nodes until depth == max_depth_, then create LEAF nodes.
+         Traversal (getLeafNodeForTile, generateSection) must respect depth.
+
+2. QUAD TREE: NO CLIMATE WEIGHTING ON BRANCHES (quad_tree.cpp)
+-------------------------------------------------------------------
+Design:  "when calculating these environmental values for a specific leaf node,
+         the branches up the tree are added using weights which make the lower
+         branches more important."  Similar to fractal Perlin noise but on a
+         tree of vectors.
+Code:    Leaf's generateWorldData() calls ClimateSystem::GetBiomeAt(x, y) in
+         isolation.  Branch nodes store a ClimateData member but it is never
+         used or weighted into the leaf result.
+Fix:     Store per-branch deterministic climate values.  When computing a
+         leaf's final climate, sum contributions from every ancestor branch
+         with decreasing weight (lower branches = higher weight).
+
+3. CONST-CORRECTNESS BUG (quad_tree.cpp:109)
+-------------------------------------------------------------------
+Design:  n/a (correctness)
+Code:    QuadTree::getTileData(int x, int y) const
+           → calls root_->getLeafNodeForTile(x, y)
+             → calls createChildren() which pushes into children_ vector.
+         Mutating a non-mutable member through a const method = UB.
+Fix:     Either (a) make getTileData non-const, or (b) use a read-only
+         path that computes the leaf deterministically without mutating the
+         tree (recompute from coordinates), or (c) mark children_ as
+         mutable with explicit lazy-init guard (least preferred).
+
+4. BIOME GRID DIMENSION ERROR (climate_system.hpp / .cpp)
+-------------------------------------------------------------------
+Design:  9 biome names available.
+Code:    NUM_BIOMES_X = 4, NUM_BIOMES_Y = 3 → grid of 12 slots.
+         Index formula: idx = temp_band * NUM_BIOMES_Y + moist_band
+         where temp_band ∈ [0,3], moist_band ∈ [0,5] (clamped to 5).
+         Max idx = 3*3+5 = 14 → out-of-bounds guarded by clamp to 0.
+         In practice only indices 0–8 are valid; many combinations map to
+         the wrong biome or silently fall back to index 0 ("alpinetundra").
+Fix:     Use a consistent grid: e.g. NUM_BIOMES_X=3, NUM_BIOMES_Y=3 with
+         temp_band ∈ [0,2], moist_band ∈ [0,2], giving exactly 9 slots.
+         Or use a proper 4×3 table with 12 entries (add 3 more biomes).
+
+5. MISSING PER-MODULE CMakeLists.txt FILES (src/)
+-------------------------------------------------------------------
+Design:  "The src directory should contain a folder for each cmake target,
+         with the cpp, header, and test files inside this folder along with
+         a CMakeLists.txt file."
+Code:    Only top-level CMakeLists.txt and src/CMakeLists.txt exist.
+         No per-module CMakeLists.txt in:
+           quad_tree/, climate_system/, tile_manager/, logger/,
+           init_system/, texture_atlas/, render_pipeline/,
+           entity_system/, network_layer/, object_definitions/
+Fix:     Create a CMakeLists.txt in each module folder defining its library
+         target (or INTERFACE for header-only) and its test executable.
+
+6. src/CMakeLists.txt DOES NOT USE add_subdirectory
+-------------------------------------------------------------------
+Design:  "The src directory then has its own CMakeLists.txt file which
+         includes all the target folders."
+Code:    src/CMakeLists.txt defines test executables inline with direct file
+         paths (e.g. tile_manager/test_tile_manager.cpp) rather than calling
+         add_subdirectory() for each module.
+Fix:     Replace inline target definitions with:
+           add_subdirectory(quad_tree)
+           add_subdirectory(climate_system)
+           ... etc.
+         Each sub-CMakeLists.txt handles its own sources + tests.
+
+7. TILE COORDINATES USE FLOATS INSTEAD OF SIGNED INTEGERS (quad_tree.hpp)
+-------------------------------------------------------------------
+Design:  "Tile coordinates in the world are 2d signed integer positions."
+Code:    QuadTreeNode::position is Point2f; size is float.  containsTile()
+         compares int x,y against float position.x.
+Fix:     Store tile coordinates as int (Point2i).  Keep float only for the
+         player's continuous position (already correct in types.hpp).
+
+8. NO SPARSE POPULATION / CACHING (quad_tree.cpp)
+-------------------------------------------------------------------
+Design:  "The tree is sparcely populated with only the nodes which are needed.
+         The values are deterministic and so they only need to be saved if
+         the player changes the values from the default. Otherwise the values
+         can be cached in memory but not stored."
+Code:    generateSection() creates ALL children of any visited branch
+         unconditionally (no view-distance culling at branch level before
+         creating children).  No persistence layer; no dirty-flag tracking.
+Fix:     Only create children for branches that intersect the view frustum.
+         Add a `dirty` flag to track player-modified tiles for later
+         serialisation; leave deterministic values in memory only.
+
+9. EMPTY object_definitions/ MODULE
+-------------------------------------------------------------------
+Design:  "All the ingame objects, tile materials, items, and foods are stored
+         in json format."
+Code:    src/object_definitions/ exists but contains zero files.
+Fix:     Implement JSON loading (nlohmann/json or similar) for object
+         definitions, with a CMakeLists.txt and unit tests.
+
+10. SPAWNKEY NOT IMPLEMENTED (entity_system.cpp)
+-------------------------------------------------------------------
+Design:  "The settings should include a randomised 'spawnkey' which acts as a
+          password for setting the players respawn location. The spawnkey is
+          hashed and this hash is used to determine the players initial
+          location in the world."
+Code:    EntitySystem::SpawnPlayer(position, spawn_key) ignores spawn_key
+         entirely.  No hashing, no settings file parsing.
+Fix:     Implement SHA-256 (or similar) hash of spawnkey → deterministic
+         world (x,y).  Parse from a settings text file.

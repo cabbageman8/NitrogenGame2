@@ -57,9 +57,16 @@ target_compile_definitions(test_texture_atlas PRIVATE
     NITROGEN_SOURCE_DIR="."
 )
 
+# Unit test for RenderPipeline
+add_executable(test_render_pipeline render_pipeline/test_render_pipeline.cpp)
+target_link_libraries(test_render_pipeline PRIVATE
+    nitrogen_core
+    GTest::gtest_main
+)
+
 # Portable RPATH: make each test executable resolve shared libraries from the
 # same ${CMAKE_BINARY_DIR}/lib directory that the main `nitrogen` binary uses.
-foreach(_t test_tile_manager test_climate_system test_texture_atlas)
+foreach(_t test_tile_manager test_climate_system test_texture_atlas test_render_pipeline)
     target_link_options(${_t} PRIVATE "LINKER:--disable-new-dtags")
     set_target_properties(${_t} PROPERTIES
         BUILD_RPATH   "$ORIGIN/../lib"
@@ -87,5 +94,11 @@ set_tests_properties(test_climate_system PROPERTIES
 add_test(NAME test_texture_atlas
          COMMAND ${_BIN_REL_FROM_SRC}/test_texture_atlas)
 set_tests_properties(test_texture_atlas PROPERTIES
+    WORKING_DIRECTORY "${_CWD_REL_SRC}"
+)
+
+add_test(NAME test_render_pipeline
+         COMMAND ${_BIN_REL_FROM_SRC}/test_render_pipeline)
+set_tests_properties(test_render_pipeline PROPERTIES
     WORKING_DIRECTORY "${_CWD_REL_SRC}"
 )

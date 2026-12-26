@@ -4,8 +4,8 @@
 #include <vector>
 #include <string>
 #include <unordered_map>
-#include "core/types.hpp"
-#include "world/climate_system.hpp"
+#include "init_system/types.hpp"
+#include "climate_system/climate_system.hpp"
 
 namespace nitrogen {
 

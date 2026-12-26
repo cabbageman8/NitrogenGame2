@@ -1,10 +1,10 @@
 // nitrogen main entry point
-#include "core/logger.hpp"
-#include "world/tile_manager.hpp"
-#include "world/climate_system.hpp"
-#include "renderer/render_pipeline.hpp"
-#include "renderer/texture_atlas.hpp"
-#include "world/quad_tree.hpp"
+#include "logger/logger.hpp"
+#include "tile_manager/tile_manager.hpp"
+#include "climate_system/climate_system.hpp"
+#include "render_pipeline/render_pipeline.hpp"
+#include "texture_atlas/texture_atlas.hpp"
+#include "quad_tree/quad_tree.hpp"
 
 #include <SDL3/SDL.h>
 #include <string>

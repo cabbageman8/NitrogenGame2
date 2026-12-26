@@ -11,7 +11,7 @@ option(USE_VULKAN "Use Vulkan for GPU rendering" ON)
 option(BUILD_TESTS "Build GTest unit tests" ON)
 
 # Include directories
-include_directories(${CMAKE_SOURCE_DIR}/include)
+include_directories(${CMAKE_SOURCE_DIR}/src)
 
 # Find SDL3
 find_package(SDL3 REQUIRED CONFIG)
@@ -57,17 +57,19 @@ endif()
 
 # Core library (everything except main.cpp)
 add_library(nitrogen_core STATIC
-    src/world/climate_system.cpp
-    src/world/tile_manager.cpp
-    src/world/quad_tree.cpp
-    src/core/logger.cpp
-    src/core/init_system.cpp
-    src/renderer/texture_atlas.cpp
-    src/renderer/render_pipeline.cpp
+    src/climate_system/climate_system.cpp
+    src/tile_manager/tile_manager.cpp
+    src/quad_tree/quad_tree.cpp
+    src/logger/logger.cpp
+    src/init_system/init_system.cpp
+    src/texture_atlas/texture_atlas.cpp
+    src/render_pipeline/render_pipeline.cpp
+    src/entity_system/entity_system.cpp
+    src/network_layer/network_layer.cpp
 )
 
-target_include_directories(nitrogen_core PUBLIC 
-    ${CMAKE_SOURCE_DIR}/include
+# Set include directories - only the source directory to let files find their own headers
+target_include_directories(nitrogen_core PRIVATE
     ${CMAKE_SOURCE_DIR}/src
 )
 target_link_libraries(nitrogen_core PUBLIC
@@ -135,20 +137,20 @@ add_custom_target(nitrogen_bundle ALL DEPENDS ${_NITROGEN_BUNDLE_STAMP})
 
 # Header files (install list)
 set(HEADERS
-    include/core/init_system.hpp
-    include/core/logger.hpp
-    include/world/tile_manager.hpp
-    include/world/climate_system.hpp
-    include/entities/entity_system.hpp
-    include/entities/player_entity.hpp
-    include/renderer/render_pipeline.hpp
-    include/renderer/texture_atlas.hpp
-    include/networking/network_layer.hpp
+    src/init_system/init_system.hpp
+    src/logger/logger.hpp
+    src/tile_manager/tile_manager.hpp
+    src/climate_system/climate_system.hpp
+    src/entity_system/entity_system.hpp
+    src/entity_system/player_entity.hpp
+    src/render_pipeline/render_pipeline.hpp
+    src/texture_atlas/texture_atlas.hpp
+    src/network_layer/network_layer.hpp
 )
 
 if(BUILD_TESTS)
-    # Unit tests - now integrated into the core library compilation
-    # The tests are built as part of the main build process, not as a separate subdirectory
+    # Unit tests live in src/CMakeLists.txt (per-module test executables).
+    add_subdirectory(src)
 endif()
 
 # Install rules

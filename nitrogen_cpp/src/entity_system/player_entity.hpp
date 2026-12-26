@@ -1,6 +1,6 @@
 #pragma once
 
-#include "core/types.hpp"
+#include "init_system/types.hpp"
 
 namespace nitrogen {
 

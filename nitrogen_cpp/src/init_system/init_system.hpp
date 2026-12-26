@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 #include <memory>
-#include "core/types.hpp"
+#include "init_system/types.hpp"
 #include <SDL3/SDL.h>
 
 namespace nitrogen {

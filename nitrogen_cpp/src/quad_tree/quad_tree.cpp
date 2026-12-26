@@ -1,5 +1,5 @@
-#include "world/quad_tree.hpp"
-#include "core/logger.hpp"
+#include "quad_tree/quad_tree.hpp"
+#include "logger/logger.hpp"
 #include <cmath>
 
 namespace nitrogen {

@@ -3,8 +3,8 @@
 #include <string>
 #include <vector>
 #include <unordered_map>
-#include "core/types.hpp"
-#include "world/quad_tree.hpp"
+#include "init_system/types.hpp"
+#include "quad_tree/quad_tree.hpp"
 
 namespace nitrogen {
 

@@ -1,8 +1,8 @@
 #pragma once
 
 #include <string>
-#include "core/types.hpp"
-#include "renderer/texture_atlas.hpp"
+#include "init_system/types.hpp"
+#include "texture_atlas/texture_atlas.hpp"
 
 namespace nitrogen::renderer {
 

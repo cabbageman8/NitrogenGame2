@@ -1,4 +1,4 @@
-#include "renderer/render_pipeline.hpp"
+#include "render_pipeline/render_pipeline.hpp"
 
 #ifndef GL_GLEXT_PROTOTYPES
 #define GL_GLEXT_PROTOTYPES

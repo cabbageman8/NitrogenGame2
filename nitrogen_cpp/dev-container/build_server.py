@@ -265,6 +265,7 @@ def run_tests():
 
     Returns (overall_ok: bool, full_log: str).
     """
+    overall_ok = True
     ctest = shutil.which("ctest")
     log_parts = []
     log_parts.append(
@@ -292,7 +293,8 @@ def run_tests():
         os.environ.copy(),
     )
     log_parts.append(out)
-    overall_ok = (code == 0)
+    if code != 0:
+        overall_ok = False
 
     log_parts.append("\n" + "-" * 72)
     log_parts.append(

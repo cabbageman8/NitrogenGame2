@@ -1,5 +1,5 @@
-#include "networking/network_layer.hpp"
-#include "core/logger.hpp"
+#include "network_layer/network_layer.hpp"
+#include "logger/logger.hpp"
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>

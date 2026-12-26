@@ -1,5 +1,5 @@
 #include <gtest/gtest.h>
-#include "renderer/texture_atlas.hpp"
+#include "texture_atlas/texture_atlas.hpp"
 
 #include <filesystem>
 #include <fstream>

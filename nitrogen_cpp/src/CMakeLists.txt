@@ -32,21 +32,21 @@ file(RELATIVE_PATH _BIN_REL_FROM_SRC "${CMAKE_SOURCE_DIR}" "${CMAKE_CURRENT_BINA
 set(_TEST_LIB_DIR "${CMAKE_BINARY_DIR}/lib")
 
 # Unit test for TileManager
-add_executable(test_tile_manager test_tile_manager.cpp)
+add_executable(test_tile_manager tile_manager/test_tile_manager.cpp)
 target_link_libraries(test_tile_manager PRIVATE
     nitrogen_core
     GTest::gtest_main
 )
 
 # Unit test for ClimateSystem
-add_executable(test_climate_system test_climate_system.cpp)
+add_executable(test_climate_system climate_system/test_climate_system.cpp)
 target_link_libraries(test_climate_system PRIVATE
     nitrogen_core
     GTest::gtest_main
 )
 
 # Unit test for TextureAtlas (catches the missing data/*.png asset failures).
-add_executable(test_texture_atlas test_texture_atlas.cpp)
+add_executable(test_texture_atlas texture_atlas/test_texture_atlas.cpp)
 target_link_libraries(test_texture_atlas PRIVATE
     nitrogen_core
     GTest::gtest_main

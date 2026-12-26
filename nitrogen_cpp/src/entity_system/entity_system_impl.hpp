@@ -1,6 +1,6 @@
 #pragma once
 
-#include "entities/entity_system.hpp"
+#include "entity_system/entity_system.hpp"
 
 namespace nitrogen {
 

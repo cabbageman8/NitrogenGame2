@@ -1,5 +1,5 @@
 #include <gtest/gtest.h>
-#include "world/climate_system.hpp"
+#include "climate_system/climate_system.hpp"
 
 using namespace nitrogen;
 
